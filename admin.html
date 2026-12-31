@@ -62,7 +62,7 @@
     <p class="hint" style="margin-top:0">Panel APK-er whitelist file <code>Cdani.txt</code> ei repo-te edit kore. API key shudhu <code>api.github.com</code>-e jay.</p>
     <label>API Key (GitHub Token)</label>
     <div class="row">
-      <input id="tok" type="password" placeholder="github_pat_… / ghp_… / gho_… (Contents: Read &amp; write, ba classic repo)" autocomplete="off" spellcheck="false">
+      <input id="tok" name="sayem_api_key" type="password" placeholder="github_pat_… / ghp_… / gho_… (Contents: Read &amp; write, ba classic repo)" autocomplete="new-password" spellcheck="false" autocapitalize="off">
       <button class="btn ghost" id="toggleTok" style="flex:0 0 auto" type="button">👁</button>
     </div>
     <div class="msg" id="keyState"></div>
@@ -73,6 +73,7 @@
       <button class="btn primary" id="connect" type="button">Connect &amp; load</button>
       <button class="btn gold" id="offline" type="button">Offline editor (key chara)</button>
       <button class="btn ghost" id="forget" type="button">Forget key</button>
+      <button class="btn gold" id="useEmbedded" type="button" style="display:none">Use built-in API key</button>
     </div>
     <div class="msg" id="connMsg"></div>
     <p class="hint">API key na thakle: GitHub → Settings → Developer settings → Personal access tokens (ei repo-te Contents: Read &amp; write) banaye paste koro. Key chara offline editor-e user add kore <code>Cdani.txt</code> download kore manually upload korte hobe.</p>
@@ -307,7 +308,14 @@ async function loadGitHub(){
     state.items=dec.items; state.banned=dec.banned;
     say('connMsg','Connected · '+state.items.length+' user · '+state.banned.length+' banned.','ok');
   }else{
-    say('connMsg',gherr(r),'err'); return;
+    if(r.status===401 && embeddedKey && $('tok').value.trim()!==embeddedKey){
+      $('tok').value=embeddedKey; $('remember').checked=true; saveLocal();
+      say('connMsg','401 eshlo — built-in API key diye abar try korchi\u2026','');
+      return loadGitHub();
+    }
+    const tv=$('tok').value.trim();
+    say('connMsg',gherr(r)+(r.status===401&&tv?('  [token: '+tv.slice(0,8)+'\u2026 len '+tv.length+']'):''),'err');
+    return;
   }
   render();
 }
@@ -393,7 +401,8 @@ $('tok').oninput=saveLocal;
 
 loadLocal();
 if(!state.items.length){state.items=[];state.banned=[];}
-if(!$('tok').value.trim() && embeddedKey){ $('tok').value=embeddedKey; $('remember').checked=true; saveLocal(); }
+if(embeddedKey){ $('tok').value=embeddedKey; $('remember').checked=true; saveLocal(); $('useEmbedded').style.display=''; }
+$('useEmbedded').onclick=()=>{$('tok').value=embeddedKey;$('remember').checked=true;saveLocal();say('connMsg','Built-in API key boshano holo \u2014 loading\u2026','ok');loadGitHub();};
 $('saveBtn').disabled = true;
 render();
 if($('tok').value.trim()){
