@@ -1,21 +1,11 @@
-# SaYeM xD Meta — Device Whitelist
+# SaYeM xD Meta — License / Login Repo
 
-Admin: @sevenx2007 · Channel: https://t.me/fast_account_updates
+- `login.json` — **new login system** (app reads this). Managed by `admin.html` panel.
+  - `enabled`: false = bypass (allow all)
+  - `users[]`: `{ "id": "XXXX-XXXX-XXXX-XXXX", "name": "...", "exp": 0, "ban": false }` (`exp` = epoch ms, 0 = lifetime)
+- `Update.json` — update screen config (updateEnabled / title / message / telegramChannelUrl)
+- `Cdani.txt` — legacy (old) format, kept only for backup/migration
+- `admin.html` — admin panel (GitHub Pages): https://darkvex143.github.io/SaYeM-xD-Meta/admin.html
 
-## Files
-- `Cdani.txt` — device whitelist read by the app (raw URL hardcoded in APK)
-- `Update.json` — update/notice config read by the app
-- `admin.html` — browser admin panel (open locally, paste a GitHub PAT to edit `Cdani.txt`)
-
-## Cdani.txt format
-```
-KEY_SYSTEM=ON
-XXXX-XXXX-XXXX-XXXX # name=User | days=7 | exp=1799... | added=1799...
-# BANNED XXXX-XXXX-XXXX-XXXX
-```
-- `exp=0` or `exp` <= now+... (0 = lifetime). No `exp` token = lifetime.
-- `KEY_SYSTEM=OFF` disables all keys.
-
-## Raw URLs (used by APK)
-- https://raw.githubusercontent.com/darkvex143/SaYeM-xD-Meta/main/Cdani.txt
-- https://raw.githubusercontent.com/darkvex143/SaYeM-xD-Meta/main/Update.json
+App fetches `login.json` from raw.githubusercontent.com with jsDelivr + githack fallbacks.
+Telegram: https://t.me/fast_account_updates · Admin: @sevenx2007
