@@ -1,0 +1,2 @@
+# SaYeM xD Meta - LICENSE KEYS
+KEY_SYSTEM=ON
