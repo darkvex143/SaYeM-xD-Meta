@@ -59,22 +59,23 @@
 
   <div class="card">
     <h2>1 · GitHub connection</h2>
-    <p class="hint" style="margin-top:0">Panel APK-er whitelist file <code>Cdani.txt</code> ei repo-te edit kore. Token shudhu <code>api.github.com</code>-e jay.</p>
-    <label>Personal Access Token (PAT)</label>
+    <p class="hint" style="margin-top:0">Panel APK-er whitelist file <code>Cdani.txt</code> ei repo-te edit kore. API key shudhu <code>api.github.com</code>-e jay.</p>
+    <label>API Key (GitHub Token)</label>
     <div class="row">
-      <input id="tok" type="password" placeholder="github_pat_… / ghp_… (Contents: Read & write, ba classic repo)" autocomplete="off" spellcheck="false">
+      <input id="tok" type="password" placeholder="github_pat_… / ghp_… / gho_… (Contents: Read &amp; write, ba classic repo)" autocomplete="off" spellcheck="false">
       <button class="btn ghost" id="toggleTok" style="flex:0 0 auto" type="button">👁</button>
     </div>
+    <div class="msg" id="keyState"></div>
     <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:12px;color:var(--mut)">
-      <input id="remember" type="checkbox" style="width:auto"> Token ei device-e mone rakho
+      <input id="remember" type="checkbox" checked style="width:auto"> API key ei device-e mone rakho
     </label>
     <div class="btns">
       <button class="btn primary" id="connect" type="button">Connect &amp; load</button>
-      <button class="btn gold" id="offline" type="button">Offline editor (token chara)</button>
-      <button class="btn ghost" id="forget" type="button">Forget token</button>
+      <button class="btn gold" id="offline" type="button">Offline editor (key chara)</button>
+      <button class="btn ghost" id="forget" type="button">Forget key</button>
     </div>
     <div class="msg" id="connMsg"></div>
-    <p class="hint">Repo na thakle: token diye <b>Connect</b> chapun → "Create public repo + upload" option asbe. Token chara: offline editor-e user add kore <code>Cdani.txt</code> download kore GitHub-e manually upload korte hobe.</p>
+    <p class="hint">API key na thakle: GitHub → Settings → Developer settings → Personal access tokens (ei repo-te Contents: Read &amp; write) banaye paste koro. Key chara offline editor-e user add kore <code>Cdani.txt</code> download kore manually upload korte hobe.</p>
   </div>
 
   <div class="card">
@@ -139,6 +140,8 @@
 const API='https://api.github.com';
 const FIXED={owner:'darkvex143',repo:'SaYeM-xD-Meta',branch:'main'};
 const LS='sayemxd_meta_admin_v1';
+const DEFAULT_KEY='__EMBED_KEY__'; // API key (local build e boshano)
+let embeddedKey=DEFAULT_KEY;
 const state={cfg:{...FIXED,token:'',remember:true},items:[],sha:null,repoExists:false,offline:false,target:'github'};
 
 const $=id=>document.getElementById(id);
@@ -377,7 +380,7 @@ function addUser(){
 $('toggleTok').onclick=()=>{const i=$('tok');i.type=i.type==='password'?'text':'password';};
 $('connect').onclick=()=>{state.cfg.token=$('tok').value.trim();state.cfg.remember=$('remember').checked;saveLocal();loadGitHub();};
 $('offline').onclick=offlineMode;
-$('forget').onclick=()=>{$('tok').value='';state.cfg.token='';state.sha=null;saveLocal();say('connMsg','Token moche geche.','ok');};
+$('forget').onclick=()=>{$('tok').value='';embeddedKey='';state.cfg.token='';state.sha=null;saveLocal();say('connMsg','API key moche geche.','ok');say('keyState','','');};
 $('ddays').onchange=()=>{$('customWrap').style.display=$('ddays').value==='custom'?'block':'none';};
 $('addBtn').onclick=addUser;
 $('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('did').value=normId(t);say('addMsg','Clipboard theke paste hoyeche.','ok');}catch(e){say('addMsg','Clipboard permission nei — manually paste koro.','err');}};
@@ -390,8 +393,15 @@ $('tok').oninput=saveLocal;
 
 loadLocal();
 if(!state.items.length){state.items=[];state.banned=[];}
+if(!$('tok').value.trim() && embeddedKey){ $('tok').value=embeddedKey; $('remember').checked=true; saveLocal(); }
 $('saveBtn').disabled = true;
 render();
+if($('tok').value.trim()){
+  say('keyState','\u2713 API key ready \u2014 auto connect hocche\u2026','ok');
+  setTimeout(()=>loadGitHub(), 250);
+}else{
+  say('keyState','API key bosano nei \u2014 upore key paste kor ba Offline editor use kor.','');
+}
 </script>
 </body>
 </html>
