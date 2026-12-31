@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SaYeM xD Meta · License Admin</title>
+<title>SaYeM xD Meta · Login Admin</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <style>
   :root{--pri:#ff2d55;--gold:#ffb300}
@@ -21,8 +21,9 @@
   .table thead th{color:#b9a4aa;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;border-bottom-color:#3a2a30}
   .small-muted{color:#a8929a}
   .kicker{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:#b9a4aa}
-  code{color:#ffb9c4;background:#23171b;padding:.1em .4em;border-radius:.35rem;font-size:.82em}
+  code{color:#ffb9c4;background:#23171b;padding:.1em .4rem;border-radius:.35rem;font-size:.82em}
   .accordion{--bs-accordion-bg:#171013;--bs-accordion-border-color:#33242a;--bs-accordion-btn-color:#f8f4f5;--bs-accordion-color:#cbb9be;--bs-accordion-active-bg:#23171b;--bs-accordion-active-color:#ffd666;--bs-accordion-btn-focus-box-shadow:0 0 0 .2rem rgba(255,45,85,.15)}
+  .form-check-input:checked{background-color:var(--pri);border-color:var(--pri)}
   footer{color:#8b7780;font-size:.78rem}
 </style>
 </head>
@@ -33,8 +34,8 @@
     <div class="d-flex align-items-center gap-2">
       <span class="brand-badge">S</span>
       <div>
-        <div class="fw-semibold lh-1">SaYeM xD Meta <span class="small-muted fw-normal">· License Admin</span></div>
-        <div class="small-muted" style="font-size:.72rem">Device whitelist · <span id="targetChip" class="mono">darkvex143/SaYeM-xD-Meta</span></div>
+        <div class="fw-semibold lh-1">SaYeM xD Meta <span class="small-muted fw-normal">· Login Admin</span></div>
+        <div class="small-muted" style="font-size:.72rem">GitHub login system · <span id="targetChip" class="mono">darkvex143/SaYeM-xD-Meta</span></div>
       </div>
     </div>
     <div class="d-flex gap-2">
@@ -47,7 +48,7 @@
   <div class="card mb-3">
     <div class="card-header py-2"><span class="kicker">1 · GitHub connection</span></div>
     <div class="card-body">
-      <p class="small small-muted mb-2">Ei panel repo-r <code>Cdani.txt</code> (whitelist) edit kore. API key shudhu <code>api.github.com</code>-e jay.</p>
+      <p class="small small-muted mb-2">Ei panel repo-r <code>login.json</code> (new login system) edit kore. App protiti bar <code>login.json</code> GitHub theke pore — tui ekhane user add/remove/ban korle app-e <b>Check Again</b> chaplei update.</p>
       <label class="form-label small small-muted mb-1" for="tok">API Key (GitHub Token)</label>
       <div class="input-group input-group-sm">
         <input id="tok" name="sayem_api_key" type="password" class="form-control mono" placeholder="github_pat_… / ghp_… / gho_…" autocomplete="new-password" spellcheck="false" autocapitalize="off">
@@ -70,7 +71,7 @@
 
   <!-- 2. Add / edit -->
   <div class="card mb-3">
-    <div class="card-header py-2"><span class="kicker">2 · Add / edit device</span></div>
+    <div class="card-header py-2"><span class="kicker">2 · Add / edit user</span></div>
     <div class="card-body">
       <div class="row g-2">
         <div class="col-12 col-md-4">
@@ -110,10 +111,14 @@
   <!-- 3. Users -->
   <div class="card mb-3">
     <div class="card-header py-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <span class="kicker">3 · Users</span>
+      <span class="kicker">3 · Users (login.json)</span>
       <span class="badge text-bg-secondary fw-normal" id="count">0</span>
     </div>
     <div class="card-body pb-0">
+      <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" id="sysOn" checked>
+        <label class="form-check-label small small-muted" for="sysOn">Login system ON <span class="small-muted">(off = app allow kore dey / bypass)</span></label>
+      </div>
       <div class="input-group input-group-sm mb-2">
         <span class="input-group-text bg-transparent border-secondary-subtle small-muted">🔎</span>
         <input id="search" type="text" class="form-control form-control-sm" placeholder="Search ID / name…" autocomplete="off" spellcheck="false">
@@ -130,7 +135,7 @@
     <div class="card-footer bg-transparent border-top border-secondary-subtle">
       <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-sm btn-primary" id="saveBtn" type="button" disabled>Save to GitHub</button>
-        <button class="btn btn-sm btn-outline-secondary" id="downloadBtn" type="button">Download Cdani.txt</button>
+        <button class="btn btn-sm btn-outline-secondary" id="downloadBtn" type="button">Download login.json</button>
         <button class="btn btn-sm btn-outline-secondary" id="reloadBtn" type="button">Reload</button>
       </div>
       <div id="saveMsg" class="small mt-2 mb-0"></div>
@@ -159,33 +164,36 @@
     </div>
     <div class="accordion-item">
       <h2 class="accordion-header">
-        <button class="accordion-button collapsed py-2 small" type="button" data-bs-toggle="collapse" data-bs-target="#helpFmt">Cdani.txt format &amp; rules</button>
+        <button class="accordion-button collapsed py-2 small" type="button" data-bs-toggle="collapse" data-bs-target="#helpFmt">login.json format &amp; rules</button>
       </h2>
       <div id="helpFmt" class="accordion-collapse collapse" data-bs-parent="#helpAcc">
         <div class="accordion-body small">
-          <p class="mb-1"><code>KEY_SYSTEM=ON</code> · <code>DEVICE-ID # name=User | days=7 | exp=0 | added=1799…</code> · <code># BANNED DEVICE-ID</code></p>
+          <p class="mb-1"><code>{"enabled":true,"users":[{"id":"XXXX-XXXX-XXXX-XXXX","name":"User","exp":0,"ban":false}]}</code></p>
           <ul class="mb-1 ps-3">
-            <li><code>exp=0</code> = Lifetime. exp time (ms) porjonto allowed.</li>
-            <li>Ban korle lock screen-e “Access Banned by Admin” dekhabe. Del korle line muchhe jabe → “Not Approved”.</li>
-            <li>App-e “Check Again” chaplei notun list load hoy (ARP-er cache ~1-2 min).</li>
+            <li><code>exp=0</code> = Lifetime. <code>exp</code> epoch ms porjonto allowed.</li>
+            <li><code>ban=true</code> → lock screen-e “Access Banned by Admin”. Delete korle → “Not Approved”.</li>
+            <li><code>enabled=false</code> → login bypass (sob device allow).</li>
+            <li>App-e “Check Again” chaplei notun list load hoy.</li>
           </ul>
-          <p class="mb-0">APK fixed URL: <code>https://raw.githubusercontent.com/darkvex143/SaYeM-xD-Meta/main/Cdani.txt</code> + <code>Update.json</code>.</p>
+          <p class="mb-0">App URL: <code>https://raw.githubusercontent.com/darkvex143/SaYeM-xD-Meta/main/login.json</code> (fallback: jsDelivr, githack). Purono <code>Cdani.txt</code> pele panel auto convert kore.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <footer class="text-center">SaYeM xD Meta License Admin · Admin @sevenx2007 · t.me/fast_account_updates</footer>
+  <footer class="text-center">SaYeM xD Meta Login Admin · Admin @sevenx2007 · t.me/fast_account_updates</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 const API='https://api.github.com';
 const FIXED={owner:'darkvex143',repo:'SaYeM-xD-Meta',branch:'main'};
-const LS='sayemxd_meta_admin_v1';
+const LS='sayemxd_meta_login_v1';
+const FILE='login.json';
+const LEGACY='Cdani.txt';
 const DEFAULT_KEY='__EMBED_KEY__'; // API key (local build e boshano)
 let embeddedKey=DEFAULT_KEY;
-const state={cfg:{...FIXED,token:'',remember:true},items:[],banned:[],sha:null,repoExists:false,offline:false,target:'github'};
+const state={cfg:{...FIXED,token:'',remember:true},items:[],enabled:true,sha:null,repoExists:false,offline:false,legacy:false};
 
 const $=id=>document.getElementById(id);
 function say(el,txt,cls){const e=$(el);if(!e)return;e.textContent=txt||'';e.className='small mt-2 mb-0 '+(txt?(cls==='err'?'text-danger':cls==='ok'?'text-success':'small-muted'):'');}
@@ -198,6 +206,16 @@ function now(){return Date.now()}
 function fmtDate(ms){if(!ms) return '—';const d=new Date(Number(ms));if(isNaN(d))return '—';return d.toLocaleString()}
 function dayLeft(exp){if(!exp)return '∞';const ms=Number(exp)-now();if(ms<=0)return 'expired';return Math.max(1,Math.ceil(ms/86400000))+'d left'}
 
+function parseLogin(text){
+  const j=JSON.parse(String(text||'').replace(/^\uFEFF/,''));
+  const items=[];const seen=new Set();
+  for(const u of (Array.isArray(j.users)?j.users:[])){
+    if(!u) continue;
+    const id=normId(u.id); if(!id||seen.has(id)) continue; seen.add(id);
+    items.push({id,name:String(u.name||''),exp:Number(u.exp)||0,ban:!!u.ban});
+  }
+  return {enabled:j.enabled!==false,items};
+}
 function parseCdani(text){
   const items=[];const banned=[];let keySystem=true;
   for(const raw of String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
@@ -214,33 +232,27 @@ function parseCdani(text){
     const ci=line.indexOf('#');
     const keyPart=(ci>=0?line.slice(0,ci):line).trim().replace(/\s+/g,'');
     const id=normId(keyPart); if(!id) continue;
-    let name='',days=0,exp=0,added=0;
+    let name='',exp=0;
     if(ci>=0){
       for(const tokRaw of line.slice(ci+1).split('|')){
         const tok=tokRaw.trim(); const eq=tok.indexOf('=');
         if(eq<0) continue;
         const k=tok.slice(0,eq).trim().toLowerCase(); const v=tok.slice(eq+1).trim();
-        if(k==='name') name=v; else if(k==='days') days=Number(v)||0; else if(k==='exp') exp=Number(v)||0; else if(k==='added') added=Number(v)||0;
+        if(k==='name') name=v; else if(k==='exp') exp=Number(v)||0;
       }
     }
     if(items.some(x=>x.id===id)) continue;
-    items.push({id,name,days,exp,added});
+    items.push({id,name,exp,ban:banned.includes(id)});
   }
-  return {items,banned,keySystem};
+  for(const b of banned){ if(!items.some(x=>x.id===b)) items.push({id:b,name:'',exp:0,ban:true}); }
+  return {enabled:keySystem,items};
 }
-
 function serialize(){
-  const lines=['# SaYeM xD Meta - LICENSE KEYS','KEY_SYSTEM=ON',''];
-  for(const it of state.items){
-    const nm=(it.name||'User').replace(/[|\r\n#]/g,' ').trim()||'User';
-    lines.push(`${it.id} # name=${nm} | days=${it.days||0} | exp=${it.exp||0} | added=${it.added||now()}`);
-  }
-  if(state.banned&&state.banned.length){lines.push('');for(const b of state.banned) lines.push('# BANNED '+b);}
-  return lines.join('\n')+'\n';
+  const users=state.items.map(it=>({id:it.id,name:it.name||'User',exp:Number(it.exp)||0,ban:!!it.ban}));
+  return JSON.stringify({enabled:!!state.enabled,updated:now(),users},null,2)+'\n';
 }
-
 function statusOf(it){
-  if((state.banned||[]).includes(it.id)) return {cls:'b-banned',label:'BANNED'};
+  if(it.ban) return {cls:'b-banned',label:'BANNED'};
   if(!it.exp) return {cls:'b-life',label:'LIFETIME'};
   if(Number(it.exp)>now()) return {cls:'b-active',label:'ACTIVE'};
   return {cls:'b-expired',label:'EXPIRED'};
@@ -248,19 +260,18 @@ function statusOf(it){
 
 function render(){
   const q=($('search').value||'').trim().toLowerCase();
-  const all=[...state.items.map(it=>({...it,_banned:(state.banned||[]).includes(it.id)})),
-             ...(state.banned||[]).filter(id=>!state.items.some(x=>x.id===id)).map(id=>({id,name:'',exp:0,days:0,added:0,_banned:true}))];
-  const filtered=all.filter(x=>!q||x.id.toLowerCase().includes(q)||(x.name||'').toLowerCase().includes(q));
+  const all=state.items.filter(x=>!q||x.id.toLowerCase().includes(q)||(x.name||'').toLowerCase().includes(q));
   $('count').textContent=all.length+' user'+(all.length===1?'':'s');
+  $('sysOn').checked=!!state.enabled;
   const tb=$('list');
-  if(!filtered.length){tb.innerHTML='<tr><td colspan="5" class="text-center small-muted py-4">'+(all.length?'No match.':'No users yet — upore Device ID diye add koro.')+'</td></tr>';return;}
+  if(!all.length){tb.innerHTML='<tr><td colspan="5" class="text-center small-muted py-4">'+(state.items.length?'No match.':'No users yet — upore Device ID diye add koro.')+'</td></tr>';return;}
   const badgeFor={'b-active':'text-success-emphasis bg-success-subtle border border-success-subtle','b-expired':'text-warning-emphasis bg-warning-subtle border border-warning-subtle','b-banned':'text-danger-emphasis bg-danger-subtle border border-danger-subtle','b-life':'text-primary-emphasis bg-primary-subtle border border-primary-subtle'};
-  tb.innerHTML=filtered.map(it=>{
+  tb.innerHTML=all.map(it=>{
     const st=statusOf(it);
     const badge=badgeFor[st.cls]||'text-secondary-emphasis bg-secondary-subtle';
-    const expTxt=it._banned?'<span class="small-muted">—</span>':(it.exp?(esc(fmtDate(it.exp))+'<div class="small-muted" style="font-size:.7rem">'+esc(dayLeft(it.exp))+'</div>'):'Lifetime');
+    const expTxt=it.ban?'<span class="small-muted">—</span>':(it.exp?(esc(fmtDate(it.exp))+'<div class="small-muted" style="font-size:.7rem">'+esc(dayLeft(it.exp))+'</div>'):'Lifetime');
     const nameTxt=it.name?esc(it.name):'<span class="small-muted">—</span>';
-    const btns=it._banned
+    const btns=it.ban
       ? '<button class="btn btn-sm btn-outline-secondary" data-act="unban" type="button">Unban</button>'
       : '<div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" data-act="copy" type="button" title="Copy Device ID">Copy</button><button class="btn btn-outline-warning" data-act="ban" type="button">Ban</button><button class="btn btn-outline-danger" data-act="del" type="button">Del</button></div>';
     return `<tr data-id="${esc(it.id)}">
@@ -275,10 +286,12 @@ function render(){
     b.onclick=()=>{
       const id=b.closest('tr').dataset.id;
       const act=b.dataset.act;
+      const it=state.items.find(x=>x.id===id);
       if(act==='copy'){ if(navigator.clipboard) navigator.clipboard.writeText(id); say('saveMsg','Copied: '+id,'ok'); return; }
-      if(act==='ban'){state.banned=state.banned||[];if(!state.banned.includes(id))state.banned.push(id);}
-      if(act==='unban'){state.banned=(state.banned||[]).filter(x=>x!==id);}
-      if(act==='del'){state.items=state.items.filter(x=>x.id!==id);state.banned=(state.banned||[]).filter(x=>x!==id);}
+      if(!it) return;
+      if(act==='ban') it.ban=true;
+      if(act==='unban') it.ban=false;
+      if(act==='del') state.items=state.items.filter(x=>x.id!==id);
       render(); say('saveMsg','Unsaved change — "Save to GitHub" chapo.','');
     };
   });
@@ -289,24 +302,23 @@ function unb64(b64s){const bin=atob(String(b64s||'').replace(/\s+/g,''));const b
 
 function loadLocal(){
   try{const raw=localStorage.getItem(LS);if(!raw)return;const d=JSON.parse(raw);
-    if(d.items){state.items=d.items;state.banned=d.banned||[];}
+    if(d.items){state.items=d.items;state.enabled=d.enabled!==false;}
     if(d.cfg&&d.cfg.remember&&d.cfg.token){state.cfg={...FIXED,...d.cfg,token:d.cfg.token,remember:true};$('tok').value=d.cfg.token;$('remember').checked=true;}
   }catch(e){}
 }
 function saveLocal(){
   try{
     const keep=$('remember').checked;
-    localStorage.setItem(LS,JSON.stringify({items:state.items,banned:state.banned||[],cfg:keep?{...state.cfg,token:$('tok').value.trim(),remember:true}:{...FIXED,remember:false,token:''}}));
+    localStorage.setItem(LS,JSON.stringify({items:state.items,enabled:!!state.enabled,cfg:keep?{...state.cfg,token:$('tok').value.trim(),remember:true}:{...FIXED,remember:false,token:''}}));
   }catch(e){}
 }
 
-async function gh(method,path,body,raw){
-  const headers={'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+async function gh(method,path,body){
+  const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const tok=$('tok').value.trim()||state.cfg.token;
   if(tok) headers['Authorization']='Bearer '+tok;
-  if(body!==undefined&&!raw) headers['Content-Type']='application/json';
-  const res=await fetch(API+path,{method,headers,body:body===undefined?undefined:(raw?body:JSON.stringify(body))});
-  if(raw&&res.ok) return {ok:true,status:res.status,text:await res.text()};
+  if(body!==undefined) headers['Content-Type']='application/json';
+  const res=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
   let j=null;try{j=await res.json()}catch(e){}
   return {ok:res.ok,status:res.status,json:j};
 }
@@ -317,32 +329,40 @@ function gherr(r){
   if(r.status===409) return '409 Conflict — file change hoyeche; Reload kore abar try koro.';
   return (r.status||'')+' '+((r.json&&r.json.message)||'GitHub error');
 }
-function filePath(){return '/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/Cdani.txt?ref='+encodeURIComponent(FIXED.branch);}
+function filePath(f){return '/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/'+(f||FILE)+'?ref='+encodeURIComponent(FIXED.branch);}
 
 async function loadGitHub(){
   if(!$('tok').value.trim()){say('connMsg','Token dao (ba Offline editor use koro).','err');return;}
   state.cfg.token=$('tok').value.trim(); state.offline=false;
   say('connMsg','Loading…','');
-  const r=await gh('GET',filePath());
-  if(r.status===404){
-    const rr=await gh('GET','/repos/'+FIXED.owner+'/'+FIXED.repo);
-    if(rr.ok){
-      state.repoExists=true; state.items=[]; state.banned=[]; state.sha=null; state.offline=false;
-      $('saveBtn').disabled=false;
-      say('connMsg','Repo found. Cdani.txt ekhono nei — user add kore "Save to GitHub" chapo (new file create hobe).','ok');
-    }else{
-      state.repoExists=false; state.items=[]; state.banned=[]; state.sha=null;
-      say('connMsg','Repo "'+FIXED.owner+'/'+FIXED.repo+'" nei. Create public repo + upload chapo.','err');
-      $('connMsg').innerHTML+=' <button class="btn btn-sm btn-warning ms-2" id="createRepo" type="button">Create public repo + upload</button>';
-      const cb=$('createRepo'); if(cb) cb.onclick=createRepoAndUpload;
-    }
-  }else if(r.ok && r.json){
-    state.repoExists=true; state.offline=false;
+  const r=await gh('GET',filePath(FILE));
+  if(r.ok && r.json){
+    state.repoExists=true; state.legacy=false;
     state.sha=r.json.sha||null;
-    const dec=parseCdani(unb64(r.json.content||''));
-    state.items=dec.items; state.banned=dec.banned;
+    try{
+      const dec=parseLogin(unb64(r.json.content||''));
+      state.items=dec.items; state.enabled=dec.enabled;
+    }catch(e){
+      state.items=[]; state.enabled=true;
+      say('connMsg','login.json parse fail — JSON thik koro ba abar Save koro.','err');
+    }
     $('saveBtn').disabled=false;
-    say('connMsg','Connected · '+state.items.length+' user · '+state.banned.length+' banned.','ok');
+    say('connMsg','Connected · login.json · '+state.items.length+' user · system '+(state.enabled?'ON':'OFF')+'.','ok');
+  }else if(r.status===404){
+    const rl=await gh('GET',filePath(LEGACY));
+    if(rl.ok && rl.json){
+      state.repoExists=true; state.sha=null; state.legacy=true;
+      try{
+        const dec=parseCdani(unb64(rl.json.content||''));
+        state.items=dec.items; state.enabled=dec.enabled;
+      }catch(e){ state.items=[]; }
+      $('saveBtn').disabled=false;
+      say('connMsg','Purono Cdani.txt pawa geche ('+state.items.length+' user) — convert kora holo. “Save to GitHub” chaple notun login.json create hobe.','ok');
+    }else{
+      state.repoExists=true; state.items=[]; state.enabled=true; state.sha=null;
+      $('saveBtn').disabled=false;
+      say('connMsg','login.json ekhono nei — user add kore “Save to GitHub” chapo (new file create hobe).','ok');
+    }
   }else{
     if(r.status===401 && embeddedKey && $('tok').value.trim()!==embeddedKey){
       $('tok').value=embeddedKey; $('remember').checked=true; saveLocal();
@@ -356,52 +376,34 @@ async function loadGitHub(){
   render();
 }
 
-async function createRepoAndUpload(){
-  say('connMsg','Creating repo…','');
-  let r=await gh('POST','/user/repos',{name:FIXED.repo,private:false,description:'SaYeM xD Meta device whitelist (Cdani.txt + Update.json)',auto_init:true});
-  if(!r.ok&&!(r.status===422)){say('connMsg',gherr(r),'err');return;}
-  if(r.status===422){r=await gh('GET','/repos/'+FIXED.owner+'/'+FIXED.repo);}
-  const def=(r.json&&r.json.default_branch)||'main';
-  if(def!=='main'){
-    const rr=await gh('GET','/repos/'+FIXED.owner+'/'+FIXED.repo+'/git/ref/heads/'+encodeURIComponent(def));
-    const sha=rr.json&&rr.json.object?rr.json.object.sha:null;
-    if(sha){await gh('POST','/repos/'+FIXED.owner+'/'+FIXED.repo+'/git/refs',{ref:'refs/heads/main',sha});await gh('PATCH','/repos/'+FIXED.owner+'/'+FIXED.repo,{default_branch:'main'});}
-  }
-  state.repoExists=true;
-  const r1=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/Cdani.txt',{message:'Initial Cdani.txt via admin panel',content:b64(serialize()),branch:FIXED.branch});
-  if(!r1.ok){say('connMsg','Cdani.txt upload fail: '+gherr(r1),'err');return;}
-  state.sha=r1.json&&r1.json.content?r1.json.content.sha:null;
-  const upd=JSON.stringify({updateEnabled:false,version:'1.7',title:'Update Required',message:'A new version is available. Join our Telegram channel for updates and the latest APK.',telegramChannelUrl:'https://t.me/fast_account_updates',updatedAt:new Date().toISOString()},null,2);
-  await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/Update.json',{message:'Initial Update.json via admin panel',content:b64(upd),branch:FIXED.branch});
-  $('saveBtn').disabled=false;
-  say('connMsg','Repo create + Cdani.txt/Update.json upload done!','ok');
-  render();
-}
-
 async function saveGitHub(){
-  if(state.offline||!$('tok').value.trim()){say('saveMsg','Offline mode — "Download Cdani.txt" chapo, tarpor GitHub-e upload koro.','err');return;}
+  if(state.offline||!$('tok').value.trim()){say('saveMsg','Offline mode — "Download login.json" chapo, tarpor GitHub-e upload koro.','err');return;}
   $('saveBtn').disabled=true; say('saveMsg','Saving…','');
-  const payload={message:'Update Cdani.txt ('+state.items.length+' users, '+(state.banned||[]).length+' banned) via admin panel',content:b64(serialize()),branch:FIXED.branch};
+  const payload={message:'Update login.json ('+state.items.length+' users) via admin panel',content:b64(serialize()),branch:FIXED.branch};
   if(state.sha) payload.sha=state.sha;
-  let r=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/Cdani.txt',payload);
+  let r=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/'+FILE,payload);
   if(!r.ok&&r.status===409){
-    const m=await gh('GET',filePath()); if(m.ok&&m.json){payload.sha=m.json.sha;r=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/Cdani.txt',payload);}
+    const m=await gh('GET',filePath(FILE)); if(m.ok&&m.json){payload.sha=m.json.sha;r=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/'+FILE,payload);}
   }
-  if(r.ok){state.sha=r.json&&r.json.content?r.json.content.sha:state.sha;say('saveMsg','Saved to GitHub ✓  ('+new Date().toLocaleTimeString()+')','ok');saveLocal();}
+  if(!r.ok&&r.status===422&&!state.sha){
+    const m=await gh('GET',filePath(FILE));
+    if(m.ok&&m.json){payload.sha=m.json.sha;r=await gh('PUT','/repos/'+FIXED.owner+'/'+FIXED.repo+'/contents/'+FILE,payload);}
+  }
+  if(r.ok){state.sha=r.json&&r.json.content?r.json.content.sha:state.sha;state.legacy=false;say('saveMsg','Saved to GitHub ✓  ('+new Date().toLocaleTimeString()+')','ok');saveLocal();}
   else say('saveMsg','Save fail: '+gherr(r),'err');
   $('saveBtn').disabled=false;
 }
 
 function offlineMode(){
   state.offline=true;
-  say('connMsg','Offline editor — nijer moto add/remove koro, tarpor "Download Cdani.txt" chapo.','ok');
+  say('connMsg','Offline editor — nijer moto add/remove koro, tarpor "Download login.json" chapo.','ok');
   $('saveBtn').disabled=true; render();
 }
 function download(){
-  const blob=new Blob([serialize()],{type:'text/plain'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Cdani.txt';a.click();
+  const blob=new Blob([serialize()],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=FILE;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-  say('saveMsg','Cdani.txt download hoyeche. GitHub repo (darkvex143/SaYeM-xD-Meta) e upload koro.','ok');
+  say('saveMsg','login.json download hoyeche. GitHub repo (darkvex143/SaYeM-xD-Meta) e upload koro.','ok');
 }
 function addUser(){
   const id=normId($('did').value);
@@ -410,9 +412,8 @@ function addUser(){
   const name=($('dname').value||'User').trim()||'User';
   const t=now(); const exp=(days>0)?t+days*86400000:0;
   const ex=state.items.find(x=>x.id===id);
-  if(ex){ex.name=name;ex.days=days;ex.exp=exp;ex.added=ex.added||t;}
-  else state.items.push({id,name,days,exp,added:t});
-  state.banned=(state.banned||[]).filter(x=>x!==id);
+  if(ex){ex.name=name;ex.exp=exp;ex.ban=false;}
+  else state.items.push({id,name,exp,ban:false});
   $('did').value='';$('dname').value='';
   say('addMsg','Added: '+id+' ('+(days>0?days+' days':'Lifetime')+') — "Save to GitHub" chapo.','ok');
   saveLocal(); render();
@@ -426,6 +427,7 @@ $('ddays').onchange=()=>{$('customWrap').style.display=$('ddays').value==='custo
 $('addBtn').onclick=addUser;
 $('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('did').value=normId(t);say('addMsg','Clipboard theke paste hoyeche.','ok');}catch(e){say('addMsg','Clipboard permission nei — manually paste koro.','err');}};
 $('search').oninput=render;
+$('sysOn').onchange=()=>{state.enabled=$('sysOn').checked;saveLocal();say('saveMsg','System '+(state.enabled?'ON':'OFF')+' — "Save to GitHub" chapo.','');};
 $('saveBtn').onclick=saveGitHub;
 $('downloadBtn').onclick=download;
 $('reloadBtn').onclick=()=>{ if(state.offline||!$('tok').value.trim()) { render(); say('saveMsg','Reloaded (local).',''); } else loadGitHub(); };
@@ -433,7 +435,6 @@ $('remember').onchange=saveLocal;
 $('tok').oninput=saveLocal;
 
 loadLocal();
-if(!state.items.length){state.items=[];state.banned=[];}
 if(embeddedKey){ $('tok').value=embeddedKey; $('remember').checked=true; saveLocal(); $('useEmbedded').style.display=''; }
 $('useEmbedded').onclick=()=>{$('tok').value=embeddedKey;$('remember').checked=true;saveLocal();say('connMsg','Built-in API key boshano holo — loading…','ok');loadGitHub();};
 $('saveBtn').disabled = true;
