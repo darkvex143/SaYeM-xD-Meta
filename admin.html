@@ -192,7 +192,7 @@ const LS='sayemxd_meta_login_v1';
 const FILE='login.json';
 const LEGACY='Cdani.txt';
 const DEFAULT_KEY='__EMBED_KEY__'; // API key (local build e boshano)
-let embeddedKey=DEFAULT_KEY;
+let embeddedKey=(DEFAULT_KEY&&DEFAULT_KEY.indexOf('__EMBED')!==0)?DEFAULT_KEY:'';
 const state={cfg:{...FIXED,token:'',remember:true},items:[],enabled:true,sha:null,repoExists:false,offline:false,legacy:false};
 
 const $=id=>document.getElementById(id);
